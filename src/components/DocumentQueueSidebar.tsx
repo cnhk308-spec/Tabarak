@@ -16,10 +16,8 @@ interface DocumentQueueSidebarProps {
   activeId: string | null;
   precisionMode: PrecisionMode;
   scanRegion: ScanRegion;
-  hintText: string;
   onChangePrecisionMode: (mode: PrecisionMode) => void;
   onChangeScanRegion: (region: ScanRegion) => void;
-  onChangeHintText: (val: string) => void;
   onSelectDocument: (id: string) => void;
   onRemoveDocument: (id: string) => void;
   onTriggerUpload: () => void;
@@ -34,10 +32,8 @@ export const DocumentQueueSidebar: React.FC<DocumentQueueSidebarProps> = ({
   activeId,
   precisionMode,
   scanRegion,
-  hintText,
   onChangePrecisionMode,
   onChangeScanRegion,
-  onChangeHintText,
   onSelectDocument,
   onRemoveDocument,
   onTriggerUpload,
@@ -130,24 +126,6 @@ export const DocumentQueueSidebar: React.FC<DocumentQueueSidebarProps> = ({
               وضع سريع
             </button>
           </div>
-        </div>
-
-        {/* Optional Context Hint */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="extraction-hint"
-            className="block text-xs font-medium text-slate-600"
-          >
-            تلميح اختياري للدفعة
-          </label>
-          <input
-            id="extraction-hint"
-            type="text"
-            value={hintText}
-            onChange={(e) => onChangeHintText(e.target.value)}
-            placeholder="مثال: السنة 2025 أو البادئة م/4"
-            className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-900 focus:bg-white focus:outline-none"
-          />
         </div>
 
         {/* Quick Actions */}

@@ -146,13 +146,6 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({
           <h1 className="mt-5 font-display text-xl font-bold text-slate-900 text-balance">
             ضع صورة الكتاب الرسمي لاستخراج العدد والتاريخ
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-            اسحب صورة الكتاب وأفلتها هنا، أو الصقها مباشرة من الحافظة عبر{' '}
-            <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
-              Ctrl + V
-            </kbd>
-            . يدعم النظام قراءة الخط اليدوي للأرقام الهندية والقياسية والتواريخ بدقة عالية.
-          </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -167,10 +160,6 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({
 
           <div className="mt-6 flex items-center gap-2 text-xs text-slate-500">
             <span>JPG / PNG / WEBP</span>
-            <span aria-hidden="true">·</span>
-            <span>تحديد يدوي للترويسة</span>
-            <span aria-hidden="true">·</span>
-            <span>تحسين وضوح الحبر</span>
           </div>
         </div>
       </div>

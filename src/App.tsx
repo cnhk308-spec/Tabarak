@@ -229,13 +229,14 @@ function reconcileZoomedHeaderResult(
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('workspace');
+  const [activeView, setActiveView] = useState<AppView>(() =>
+    window.location.hash === '#ledger' ? 'ledger' : 'workspace'
+  );
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [precisionMode, setPrecisionMode] = useState<PrecisionMode>('ultra');
   const [scanRegion, setScanRegion] = useState<ScanRegion>('full');
   const [digitPreference, setDigitPreference] = useState<DigitPreference>('western');
-  const [hintText, setHintText] = useState<string>('');
   const [enhanceContrast, setEnhanceContrast] = useState<boolean>(false);
   const [showBoxes, setShowBoxes] = useState<boolean>(true);
   const [apiKey, setApiKey] = useState<string>(() => getStoredGeminiApiKey());
@@ -257,6 +258,36 @@ export default function App() {
   const activeRunTokensRef = useRef<Record<string, number>>({});
   const documentsRef = useRef<DocumentItem[]>(documents);
   documentsRef.current = documents;
+
+  const navigateView = useCallback((nextView: AppView) => {
+    setActiveView((prev) => {
+      if (prev === nextView) return prev;
+      const targetHash = nextView === 'ledger' ? '#ledger' : '#workspace';
+      try {
+        window.history.pushState({ view: nextView }, '', targetHash);
+      } catch {
+        // Ignore history errors in restricted frames
+      }
+      return nextView;
+    });
+  }, []);
+
+  useEffect(() => {
+    const syncFromBrowser = () => {
+      const stateView = (window.history.state as { view?: AppView } | null)?.view;
+      if (stateView === 'ledger' || stateView === 'workspace') {
+        setActiveView(stateView);
+        return;
+      }
+      setActiveView(window.location.hash === '#ledger' ? 'ledger' : 'workspace');
+    };
+    window.addEventListener('popstate', syncFromBrowser);
+    window.addEventListener('hashchange', syncFromBrowser);
+    return () => {
+      window.removeEventListener('popstate', syncFromBrowser);
+      window.removeEventListener('hashchange', syncFromBrowser);
+    };
+  }, []);
 
   useEffect(() => {
     if (canUseNativeDirectoryPicker()) {
@@ -409,7 +440,6 @@ export default function App() {
           if (!cfg.verifyIssue && !cfg.verifyDate) return;
 
           const effectiveZoomMode: PrecisionMode = cfg.zoomPrecision ?? 'ultra';
-          const baseHint = hintText ? `${hintText} — ` : '';
           const strokeHint =
             'اقرأ كامل الجزء الأعلى الأيمن من الورقة بالكامل وفسّر شكل كل رقم في digits وdateDigits. تحقق مرتين من اليمين لليسار ثم من اليسار لليمين: لا تسقط الخانة الأخيرة القريبة من (:) مثل ٦ في ٥٠٨٦->٥٠٨، ولا تدمج (٨٦) في (٣) مثل ٥٠٨٦->٥٠٣، وميّز (٩) ذات الحلقة العلوية عن (٨ ∧)، وتأكد من (٦) في نهاية (٢٠٢٦) دون استبدالها بـ (٢٠٢٤) أو (٢٠٢٨) أو (٢٠٢٩).';
 
@@ -438,7 +468,7 @@ export default function App() {
               mimeType: verifyMime,
               precisionMode: effectiveZoomMode,
               fastPass: false,
-              hintText: `${baseHint}قراءة كاملة وعالية الدقة للجزء الأعلى الأيمن من الورقة تضم الترويسة والعدد والتاريخ معاً. ${strokeHint} اقرأ التاريخ مكانياً (يسار/وسط/يمين) بدون عكس اليوم والشهر.${cfg.extraDateHint ? ` ${cfg.extraDateHint}` : ''}`,
+              hintText: `قراءة كاملة وعالية الدقة للجزء الأعلى الأيمن من الورقة تضم الترويسة والعدد والتاريخ معاً. ${strokeHint} اقرأ التاريخ مكانياً (يسار/وسط/يمين) بدون عكس اليوم والشهر.${cfg.extraDateHint ? ` ${cfg.extraDateHint}` : ''}`,
             },
             apiKey
           );
@@ -505,7 +535,6 @@ export default function App() {
             fastPass: useFastPass,
             fullImagePromise,
             isCroppedRegion: isCropped,
-            hintText,
           };
           const callbacksPayload = {
             onHeaderReady: (rawHeaderResult: ExtractionResult) => {
@@ -906,7 +935,7 @@ export default function App() {
         return null;
       }
     },
-    [apiKey, digitPreference, hintText, scanRegion]
+    [apiKey, digitPreference, scanRegion]
   );
 
   const processFolderImages = useCallback(
@@ -1400,7 +1429,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopBar
         activeView={activeView}
-        onChangeView={setActiveView}
+        onChangeView={navigateView}
         onTriggerUpload={handleTriggerUpload}
         onTriggerFolderScan={() => void handleTriggerFolderScan(false)}
         onChangeSavedFolder={() => void handleTriggerFolderScan(true)}
@@ -1515,7 +1544,6 @@ export default function App() {
                 activeId={activeId}
                 precisionMode={precisionMode}
                 scanRegion={scanRegion}
-                hintText={hintText}
                 onChangePrecisionMode={setPrecisionMode}
                 onChangeScanRegion={(region) => {
                   setScanRegion(region);
@@ -1529,7 +1557,6 @@ export default function App() {
                     );
                   }
                 }}
-                onChangeHintText={setHintText}
                 onSelectDocument={setActiveId}
                 onRemoveDocument={handleRemoveDocument}
                 onTriggerUpload={handleTriggerUpload}
@@ -1583,28 +1610,27 @@ export default function App() {
             documents={documents}
             onInspectDocument={(id) => {
               setActiveId(id);
-              setActiveView('workspace');
+              navigateView('workspace');
             }}
             onDeleteDocument={handleRemoveDocument}
             onTriggerUpload={handleTriggerUpload}
+            onBack={() => {
+              if (window.history.length > 1 && window.location.hash === '#ledger') {
+                window.history.back();
+              } else {
+                navigateView('workspace');
+              }
+            }}
           />
         )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-4 text-xs text-slate-500">
-          <span>مرصاد الوثائق — أداة فحص وأرشفة الكتب الرسمية</span>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-end gap-4 px-4 sm:px-6 py-4 text-xs text-slate-500">
           <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={() => setActiveView('workspace')}
-              className="hover:text-slate-900 cursor-pointer"
-            >
-              مساحة الفحص
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveView('ledger')}
+              onClick={() => navigateView(activeView === 'ledger' ? 'workspace' : 'ledger')}
               className="hover:text-slate-900 cursor-pointer"
             >
               سجل الكتب

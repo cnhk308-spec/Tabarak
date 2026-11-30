@@ -176,9 +176,6 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
         <h2 className="font-display text-base font-bold text-slate-900">
           نتائج الاستخراج والتدقيق
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-slate-500">
-          عند رفع صورة كتاب رسمي، سيظهر هنا العدد والتاريخ المستخرجان مع عدسة مكبرة لموضع خط اليد لتسهيل المطابقة البصرية الفورية.
-        </p>
       </aside>
     );
   }

@@ -25,7 +25,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   folderScanLabel,
 }) => {
   const navItems: Array<{ id: AppView; label: string }> = [
-    { id: 'workspace', label: 'مساحة الفحص' },
     { id: 'ledger', label: 'سجل الكتب' },
   ];
 
@@ -41,7 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           }}
           className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900"
         >
-          مرصاد الوثائق
+          قارئ الكتب الرسمية
         </a>
 
         {/* Zone 2: Clean single-line navigation links */}
@@ -55,7 +54,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onChangeView(item.id)}
+                onClick={() => onChangeView(isActive ? 'workspace' : item.id)}
                 className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900 ${
                   isActive
                     ? 'text-blue-900 font-semibold'
@@ -142,7 +141,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               key={item.id}
               type="button"
-              onClick={() => onChangeView(item.id)}
+              onClick={() => onChangeView(isActive ? 'workspace' : item.id)}
               className={`min-h-[36px] px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive ? 'text-blue-900 font-semibold underline underline-offset-4' : 'text-slate-600'
               }`}
