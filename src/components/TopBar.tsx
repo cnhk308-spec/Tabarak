@@ -1,6 +1,6 @@
 import React from 'react';
 import { FolderOpen, FolderSearch, Loader2 } from 'lucide-react';
-import universityLogo from '../assets/university-logo.jpg';
+import { UNIVERSITY_LOGO_DATA_URL } from '../assets/universityLogo';
 
 export type AppView = 'workspace' | 'ledger';
 
@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="inline-flex items-center gap-3 font-brand text-lg sm:text-[22px] font-extrabold text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900"
         >
           <img
-            src={universityLogo}
+            src={UNIVERSITY_LOGO_DATA_URL}
             alt="شعار جامعة جابر بن حيان للعلوم الطبية والصيدلانية"
             className="h-11 w-11 sm:h-12 sm:w-12 rounded-full border border-slate-200 bg-white object-contain p-0.5 shadow-2xs shrink-0"
           />
