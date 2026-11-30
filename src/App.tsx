@@ -1430,7 +1430,6 @@ export default function App() {
       <TopBar
         activeView={activeView}
         onChangeView={navigateView}
-        onTriggerUpload={handleTriggerUpload}
         onTriggerFolderScan={() => void handleTriggerFolderScan(false)}
         onChangeSavedFolder={() => void handleTriggerFolderScan(true)}
         savedFolderName={savedFolderName}

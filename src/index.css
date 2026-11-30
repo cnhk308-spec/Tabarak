@@ -1,24 +1,63 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cairo", "IBM Plex Sans Arabic", sans-serif;
-  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-display: "Tajawal", "IBM Plex Sans Arabic", sans-serif;
+  --font-brand: "Tajawal", "IBM Plex Sans Arabic", sans-serif;
+  --font-sans: "Tajawal", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    letter-spacing: 0;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: 0;
   }
+}
+
+.font-brand {
+  font-family: var(--font-brand);
+  letter-spacing: 0;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes ledger-aura-pulse {
+  0%, 100% {
+    box-shadow:
+      0 1px 3px rgba(15, 23, 42, 0.2),
+      0 0 0 1px rgba(30, 58, 138, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 4px 14px rgba(30, 58, 138, 0.36),
+      0 0 0 2px rgba(147, 197, 253, 0.45);
+  }
+}
+
+.ledger-glow-btn {
+  position: relative;
+  background-color: #1e3a8a;
+  animation: ledger-aura-pulse 3.4s ease-in-out infinite;
+}
+
+.ledger-glow-btn:hover {
+  background-color: #1e40af;
 }
 
 @media (prefers-reduced-motion: reduce) {

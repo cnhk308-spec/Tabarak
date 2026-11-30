@@ -1,12 +1,11 @@
 import React from 'react';
-import { FolderOpen, FolderSearch, Loader2, Upload } from 'lucide-react';
+import { FolderOpen, FolderSearch, Loader2 } from 'lucide-react';
 
 export type AppView = 'workspace' | 'ledger';
 
 interface TopBarProps {
   activeView: AppView;
   onChangeView: (view: AppView) => void;
-  onTriggerUpload: () => void;
   onTriggerFolderScan: () => void;
   onChangeSavedFolder?: () => void;
   savedFolderName?: string | null;
@@ -17,63 +16,35 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   activeView,
   onChangeView,
-  onTriggerUpload,
   onTriggerFolderScan,
   onChangeSavedFolder,
   savedFolderName,
   isFolderScanning = false,
   folderScanLabel,
 }) => {
-  const navItems: Array<{ id: AppView; label: string }> = [
-    { id: 'ledger', label: 'سجل الكتب' },
-  ];
+  const isLedgerActive = activeView === 'ledger';
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 h-16">
-        {/* Zone 1: Brand Wordmark (single text element) */}
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 min-h-16 py-2">
+        {/* Zone 1: University Emblem + Brand Wordmark */}
         <a
           href="#workspace"
           onClick={(e) => {
             e.preventDefault();
             onChangeView('workspace');
           }}
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900"
+          className="inline-flex items-center gap-3 font-brand text-lg sm:text-[22px] font-extrabold text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900"
         >
-          قارئ الكتب الرسمية
+          <img
+            src="/assets/aistudio/images_355711be.jpg"
+            alt="شعار جامعة جابر بن حيان للعلوم الطبية والصيدلانية"
+            className="h-11 w-11 sm:h-12 sm:w-12 rounded-full border border-slate-200 bg-white object-contain p-0.5 shadow-2xs shrink-0"
+          />
+          <span>قارئ الكتب الرسمية</span>
         </a>
 
-        {/* Zone 2: Clean single-line navigation links */}
-        <nav
-          aria-label="التنقل الرئيسي"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
-        >
-          {navItems.map((item) => {
-            const isActive = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeView(isActive ? 'workspace' : item.id)}
-                className={`relative py-2 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-900 ${
-                  isActive
-                    ? 'text-blue-900 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[17px] h-0.5 bg-blue-900"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: Automated Folder-to-Excel + Primary Upload */}
+        {/* Zone 2: Automated Folder-to-Excel + Ledger Button */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center">
             <button
@@ -120,37 +91,15 @@ export const TopBar: React.FC<TopBarProps> = ({
 
           <button
             type="button"
-            onClick={onTriggerUpload}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-blue-900 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900"
+            onClick={() => onChangeView(isLedgerActive ? 'workspace' : 'ledger')}
+            className={`ledger-glow-btn inline-flex min-h-[40px] items-center justify-center rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-900 ${
+              isLedgerActive ? 'ring-2 ring-blue-300' : ''
+            }`}
           >
-            <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">رفع كتاب رسمي</span>
-            <span className="sm:hidden">رفع</span>
+            <span className="relative z-10">سجل الكتب</span>
           </button>
         </div>
       </div>
-
-      {/* Compact mobile navigation row */}
-      <nav
-        aria-label="التنقل على الجوال"
-        className="flex md:hidden items-center justify-around border-t border-slate-100 px-4 py-1.5 text-xs font-medium"
-      >
-        {navItems.map((item) => {
-          const isActive = activeView === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onChangeView(isActive ? 'workspace' : item.id)}
-              className={`min-h-[36px] px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                isActive ? 'text-blue-900 font-semibold underline underline-offset-4' : 'text-slate-600'
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
     </header>
   );
 };

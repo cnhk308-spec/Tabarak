@@ -171,13 +171,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
   };
 
   if (!documentItem) {
-    return (
-      <aside className="w-full lg:w-[390px] shrink-0 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="font-display text-base font-bold text-slate-900">
-          نتائج الاستخراج والتدقيق
-        </h2>
-      </aside>
-    );
+    return null;
   }
 
   const formatForPreference = (rawVal: string, normVal: string) => {
@@ -188,12 +182,44 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
 
   return (
     <aside className="flex w-full lg:w-[390px] shrink-0 flex-col rounded-xl border border-slate-200 bg-white overflow-hidden">
-      {/* Header */}
-      <div className="border-b border-slate-200 px-5 py-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-slate-900">
-            نتائج الاستخراج والتدقيق
-          </h2>
+      {/* Header Metadata & Verification Badge */}
+      {(documentItem.result || documentItem.userVerified) && (
+        <div className="border-b border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          {documentItem.result ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>
+                {documentItem.result.calendarType === 'hijri'
+                  ? 'التقويم الهجري'
+                  : documentItem.result.calendarType === 'gregorian'
+                  ? 'التقويم الميلادي'
+                  : 'تقويم غير محدد'}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {documentItem.precisionMode === 'ultra' ? 'دقة فائقة' : 'وضع سريع'}
+              </span>
+              {typeof documentItem.extractionDurationMs === 'number' && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    {(documentItem.extractionDurationMs / 1000).toFixed(2)} ثانية
+                  </span>
+                </>
+              )}
+              {documentItem.isHeaderVerifying && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-blue-900 font-medium">
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    <span>تدقيق فائق...</span>
+                  </span>
+                </>
+              )}
+            </div>
+          ) : (
+            <span />
+          )}
+
           {documentItem.userVerified && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -201,41 +227,7 @@ export const ExtractionPanel: React.FC<ExtractionPanelProps> = ({
             </span>
           )}
         </div>
-
-        {/* Unboxed Metadata Line */}
-        {documentItem.result && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>
-              {documentItem.result.calendarType === 'hijri'
-                ? 'التقويم الهجري'
-                : documentItem.result.calendarType === 'gregorian'
-                ? 'التقويم الميلادي'
-                : 'تقويم غير محدد'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {documentItem.precisionMode === 'ultra' ? 'دقة فائقة' : 'وضع سريع'}
-            </span>
-            {typeof documentItem.extractionDurationMs === 'number' && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  {(documentItem.extractionDurationMs / 1000).toFixed(2)} ثانية
-                </span>
-              </>
-            )}
-            {documentItem.isHeaderVerifying && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-blue-900 font-medium">
-                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                  <span>تدقيق فائق...</span>
-                </span>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Body States */}
       <div className="flex-1 p-5 space-y-6">

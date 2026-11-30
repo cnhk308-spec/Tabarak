@@ -140,10 +140,7 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({
         }`}
       >
         <div className="mx-auto flex max-w-md flex-col items-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 text-blue-900">
-            <Upload className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-5 font-display text-xl font-bold text-slate-900 text-balance">
+          <h1 className="font-display text-xl font-bold text-slate-900 text-balance">
             ضع صورة الكتاب الرسمي لاستخراج العدد والتاريخ
           </h1>
 
@@ -159,7 +156,7 @@ export const DocumentCanvas: React.FC<DocumentCanvasProps> = ({
           </div>
 
           <div className="mt-6 flex items-center gap-2 text-xs text-slate-500">
-            <span>JPG / PNG / WEBP</span>
+            <span>JPG / PNG</span>
           </div>
         </div>
       </div>
